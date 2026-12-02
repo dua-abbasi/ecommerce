@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import API from '../api';
 import { addToCart } from '../cart';
@@ -14,12 +14,15 @@ function ProductDetail() {
   const navigate = useNavigate();
   const token = localStorage.getItem('token');
 
-  useEffect(() => {
-    fetchProduct();
-    window.scrollTo(0, 0);
-  }, [id]);
+  const fetchRelated = useCallback(async (category, currentId) => {
+    try {
+      const res = await API.get('/products/');
+      const rel = res.data.filter(p => p.category === category && p.id !== currentId).slice(0, 4);
+      setRelated(rel);
+    } catch {}
+  }, []);
 
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
     try {
       const res = await API.get(`/products/${id}`);
       setProduct(res.data);
@@ -27,15 +30,12 @@ function ProductDetail() {
     } catch {
       setError('Product not found');
     }
-  };
+  }, [fetchRelated, id]);
 
-  const fetchRelated = async (category, currentId) => {
-    try {
-      const res = await API.get('/products/');
-      const rel = res.data.filter(p => p.category === category && p.id !== currentId).slice(0, 4);
-      setRelated(rel);
-    } catch {}
-  };
+  useEffect(() => {
+    fetchProduct();
+    window.scrollTo(0, 0);
+  }, [fetchProduct]);
 
   const handleAddToCart = () => {
     for (let i = 0; i < quantity; i++) {

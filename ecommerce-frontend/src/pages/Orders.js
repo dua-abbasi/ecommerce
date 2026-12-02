@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import API from '../api';
 import { useNavigate, Link } from 'react-router-dom';
 import { getUserId, getUserEmail } from '../auth';
@@ -10,18 +10,18 @@ function Orders() {
   const userId = getUserId();
   const userEmail = getUserEmail();
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const res = await API.get(`/orders/user/${userId}`);
       setOrders(res.data);
-    } catch (err) {
+    } catch {
       setError('Failed to load orders');
     }
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api';
 import { isAdmin } from '../../auth';
@@ -16,22 +16,22 @@ function AdminProducts() {
   };
   const [form, setForm] = useState(emptyForm);
 
-  useEffect(() => {
-    if (!isAdmin()) {
-      navigate('/login');
-      return;
-    }
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     try {
       const res = await API.get('/products/');
       setProducts(res.data);
     } catch {
       setError('Failed to load products');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin()) {
+      navigate('/login');
+      return;
+    }
+    fetchProducts();
+  }, [fetchProducts, navigate]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });

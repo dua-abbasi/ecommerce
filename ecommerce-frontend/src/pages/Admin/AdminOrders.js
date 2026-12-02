@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import API from '../../api';
 import { isAdmin } from '../../auth';
@@ -9,22 +9,22 @@ function AdminOrders() {
   const [success, setSuccess] = useState('');
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!isAdmin()) {
-      navigate('/login');
-      return;
-    }
-    fetchOrders();
-  }, []);
-
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const res = await API.get('/orders/');
       setOrders(res.data);
     } catch {
       setError('Failed to load orders');
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!isAdmin()) {
+      navigate('/login');
+      return;
+    }
+    fetchOrders();
+  }, [fetchOrders, navigate]);
 
   const handleStatusUpdate = async (orderId, status) => {
     try {

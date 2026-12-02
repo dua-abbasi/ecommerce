@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import API from '../api';
 import { useNavigate, Link } from 'react-router-dom';
 import { addToCart } from '../cart';
@@ -22,27 +22,7 @@ function Products() {
     fetchProducts();
   }, []);
 
-  useEffect(() => {
-    applyFilters();
-  }, [search, sortBy, category, products]);
-
-  const fetchProducts = async () => {
-    try {
-      const res = await API.get('/products/');
-      setProducts(res.data);
-      setFiltered(res.data);
-
-      const cats = [
-        ...new Set(res.data.map((p) => p.category).filter(Boolean)),
-      ];
-
-      setCategories(cats);
-    } catch (err) {
-      setError('Failed to load products');
-    }
-  };
-
-  const applyFilters = () => {
+  const applyFilters = useCallback(() => {
     let result = [...products];
 
     if (category !== 'all') {
@@ -66,6 +46,26 @@ function Products() {
     }
 
     setFiltered(result);
+  }, [category, products, search, sortBy]);
+
+  useEffect(() => {
+    applyFilters();
+  }, [applyFilters]);
+
+  const fetchProducts = async () => {
+    try {
+      const res = await API.get('/products/');
+      setProducts(res.data);
+      setFiltered(res.data);
+
+      const cats = [
+        ...new Set(res.data.map((p) => p.category).filter(Boolean)),
+      ];
+
+      setCategories(cats);
+    } catch (err) {
+      setError('Failed to load products');
+    }
   };
 
   const handleAddToCart = (e, product) => {
