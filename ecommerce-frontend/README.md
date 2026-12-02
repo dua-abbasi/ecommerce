@@ -2,6 +2,10 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## API URL
+
+The frontend uses `REACT_APP_API_URL` as its backend base URL. If unset, it defaults to `http://127.0.0.1:8000` for local development. Set this variable in your deployment provider to the deployed backend URL, then rebuild the frontend.
+
 ## Available Scripts
 
 In the project directory, you can run:
